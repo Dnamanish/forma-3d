@@ -10,6 +10,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Get current directory
 const __filename = fileURLToPath(import.meta.url);
