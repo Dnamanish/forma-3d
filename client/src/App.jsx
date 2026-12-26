@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Upload,
@@ -17,16 +16,11 @@ import "./App.css";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
-  const [modelUrl, setModelUrl] = useState(
-    "/models/DamagedHelmet.glb"
-  );
+  const [modelUrl, setModelUrl] = useState("/models/DamagedHelmet.glb");
 
-  const [fileName, setFileName] = useState(
-    "DamagedHelmet.glb"
-  );
+  const [fileName, setFileName] = useState("DamagedHelmet.glb");
 
-  const [backgroundColor, setBackgroundColor] =
-    useState("#17181a");
+  const [backgroundColor, setBackgroundColor] = useState("#17181a");
 
   const [wireframe, setWireframe] = useState(false);
 
@@ -44,7 +38,7 @@ function App() {
   // Camera reset state
   const [resetSignal, setResetSignal] = useState(0);
 
-  // Load saved settings when the app starts
+  // Load saved settings and model when app starts
   useEffect(() => {
     const loadSettings = async () => {
       try {
@@ -56,11 +50,13 @@ function App() {
         }
 
         if (data.settings) {
-          setBackgroundColor(
-            data.settings.backgroundColor || "#17181a"
-          );
+          setBackgroundColor(data.settings.backgroundColor || "#17181a");
 
           setWireframe(data.settings.wireframe ?? false);
+
+          setModelUrl(data.settings.modelUrl || "/models/DamagedHelmet.glb");
+
+          setFileName(data.settings.fileName || "DamagedHelmet.glb");
         }
 
         setSettingsStatus("Settings loaded");
@@ -103,13 +99,10 @@ function App() {
       const formData = new FormData();
       formData.append("model", file);
 
-      const response = await fetch(
-        `${API_URL}/api/models/upload`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const response = await fetch(`${API_URL}/api/models/upload`, {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await response.json();
 
@@ -119,7 +112,7 @@ function App() {
 
       setModelUrl(data.model.url);
       setFileName(data.model.originalName);
-      setUploadStatus("Upload successful!");
+      setUploadStatus("Upload successful! Remember to save settings.");
     } catch (error) {
       console.error("Upload error:", error);
       setUploadStatus(error.message || "Upload failed");
@@ -129,7 +122,7 @@ function App() {
     }
   };
 
-  // Save viewer settings to MongoDB
+  // Save viewer settings and selected model to MongoDB
   const handleSaveSettings = async () => {
     try {
       setSavingSettings(true);
@@ -143,6 +136,8 @@ function App() {
         body: JSON.stringify({
           backgroundColor,
           wireframe,
+          modelUrl,
+          fileName,
         }),
       });
 
@@ -152,7 +147,7 @@ function App() {
         throw new Error(data.message || "Failed to save settings");
       }
 
-      setSettingsStatus("Settings saved successfully!");
+      setSettingsStatus("Settings and model saved successfully!");
     } catch (error) {
       console.error("Settings save error:", error);
       setSettingsStatus(error.message || "Failed to save settings");
@@ -168,25 +163,18 @@ function App() {
 
   return (
     <div className="app">
-
       {/* Header */}
       <header className="header">
-
         <div style={{ display: "flex", alignItems: "center" }}>
           <div className="logo">
             FORMA<span>3D</span>
           </div>
 
-          <span className="header-label">
-            PRODUCT VIEWER STUDIO
-          </span>
+          <span className="header-label">PRODUCT VIEWER STUDIO</span>
         </div>
 
         <div className="header-right">
-
-          <span className="status">
-            ● Viewer Active
-          </span>
+          <span className="status">● Viewer Active</span>
 
           <button
             className="save-button"
@@ -196,9 +184,7 @@ function App() {
             <Save size={15} />
             {savingSettings ? "Saving..." : "Save Settings"}
           </button>
-
         </div>
-
       </header>
 
       <main
@@ -207,16 +193,11 @@ function App() {
           ${rightCollapsed ? "right-collapsed" : ""}
         `}
       >
-
         {/* Left Sidebar */}
         <aside
-          className={`sidebar left-sidebar ${
-            leftCollapsed ? "collapsed" : ""
-          }`}
+          className={`sidebar left-sidebar ${leftCollapsed ? "collapsed" : ""}`}
         >
-
           <div className="sidebar-heading">
-
             {!leftCollapsed && (
               <div className="section-title">
                 <Box size={14} />
@@ -240,18 +221,13 @@ function App() {
                 <ChevronLeft size={18} />
               )}
             </button>
-
           </div>
 
           {!leftCollapsed && (
             <>
-
               {/* Upload Model */}
               <div className="control-group">
-
-                <label className="control-label">
-                  Upload 3D Model
-                </label>
+                <label className="control-label">Upload 3D Model</label>
 
                 <label className="upload-box">
                   <Upload size={24} />
@@ -269,61 +245,43 @@ function App() {
                   />
                 </label>
 
-                <p className="file-name">
-                  {fileName}
-                </p>
+                <p className="file-name">{fileName}</p>
 
-                {uploading && (
-                  <p className="subtext">
-                    Uploading model...
-                  </p>
-                )}
+                {uploading && <p className="subtext">Uploading model...</p>}
 
                 {uploadStatus && (
                   <p
                     className="subtext"
                     style={{
-                      color:
-                        uploadStatus === "Upload successful!"
-                          ? "#7bc99a"
-                          : "#e87945",
+                      color: uploadStatus.startsWith("Upload successful")
+                        ? "#7bc99a"
+                        : "#e87945",
                     }}
                   >
                     {uploadStatus}
                   </p>
                 )}
-
               </div>
 
               <hr className="divider" />
 
               {/* Current Asset */}
               <div className="control-group">
-
-                <label className="control-label">
-                  Current Asset
-                </label>
+                <label className="control-label">Current Asset</label>
 
                 <div className="info-card">
                   <p>MODEL NAME</p>
                   <strong>{fileName}</strong>
                 </div>
-
               </div>
 
               <hr className="divider" />
 
               {/* Reset View */}
               <div className="control-group">
+                <label className="control-label">View Controls</label>
 
-                <label className="control-label">
-                  View Controls
-                </label>
-
-                <button
-                  className="reset-button"
-                  onClick={handleResetView}
-                >
+                <button className="reset-button" onClick={handleResetView}>
                   <RotateCcw size={15} />
                   Reset Camera View
                 </button>
@@ -331,17 +289,13 @@ function App() {
                 <p className="subtext">
                   Restore the original camera position and zoom.
                 </p>
-
               </div>
-
             </>
           )}
-
         </aside>
 
         {/* 3D Viewport */}
         <section className="viewer">
-
           <div className="viewer-heading">
             <h2>3D Preview</h2>
             <p>Interact with your product model</p>
@@ -357,7 +311,6 @@ function App() {
           <div className="viewer-hint">
             Left drag: Rotate · Right drag: Pan · Scroll: Zoom
           </div>
-
         </section>
 
         {/* Right Sidebar */}
@@ -366,9 +319,7 @@ function App() {
             rightCollapsed ? "collapsed" : ""
           }`}
         >
-
           <div className="sidebar-heading">
-
             {!rightCollapsed && (
               <div className="section-title">
                 <Settings2 size={14} />
@@ -392,15 +343,12 @@ function App() {
                 <ChevronRight size={18} />
               )}
             </button>
-
           </div>
 
           {!rightCollapsed && (
             <>
-
               {/* Background Color */}
               <div className="control-group">
-
                 <label className="control-label">
                   <Palette
                     size={14}
@@ -416,22 +364,16 @@ function App() {
                   className="color-control"
                   type="color"
                   value={backgroundColor}
-                  onChange={(e) =>
-                    setBackgroundColor(e.target.value)
-                  }
+                  onChange={(e) => setBackgroundColor(e.target.value)}
                 />
 
-                <p className="subtext">
-                  Customize your viewport background.
-                </p>
-
+                <p className="subtext">Customize your viewport background.</p>
               </div>
 
               <hr className="divider" />
 
               {/* Wireframe */}
               <div className="control-group">
-
                 <div className="toggle-row">
                   <span>Wireframe Mode</span>
 
@@ -439,36 +381,27 @@ function App() {
                     className="toggle"
                     type="checkbox"
                     checked={wireframe}
-                    onChange={(e) =>
-                      setWireframe(e.target.checked)
-                    }
+                    onChange={(e) => setWireframe(e.target.checked)}
                   />
                 </div>
 
                 <p className="subtext">
                   Display the polygon structure of your model.
                 </p>
-
               </div>
 
               <hr className="divider" />
 
               {/* Viewer Information */}
               <div className="control-group">
-
-                <label className="control-label">
-                  Viewer Information
-                </label>
+                <label className="control-label">Viewer Information</label>
 
                 <div className="info-card">
                   <p>RENDER ENGINE</p>
                   <strong>Three.js / WebGL</strong>
                 </div>
 
-                <div
-                  className="info-card"
-                  style={{ marginTop: 10 }}
-                >
+                <div className="info-card" style={{ marginTop: 10 }}>
                   <p>MODEL FORMAT</p>
                   <strong>GLB / glTF</strong>
                 </div>
@@ -478,14 +411,10 @@ function App() {
                     {settingsStatus}
                   </p>
                 )}
-
               </div>
-
             </>
           )}
-
         </aside>
-
       </main>
     </div>
   );
